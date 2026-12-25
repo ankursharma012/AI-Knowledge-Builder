@@ -3,6 +3,7 @@
 ![Anatomy of an AI Agent](images/Anatomy-of-an-agent.png)
 
 The diagram above is a great starting point because it explains the fundamental architecture of an AI agent, even before introducing concepts such as LLMs, reasoning, memory, and tools.
+Reasoning is the process of analysing information, connecting facts and thinking through a problem to arrive at a logical conclusion or decision. In AI terms, it is the model's ability to work through a problem using its learned knowledge(pre-training) and the information provided.
 
 
 # **1. Understanding the overall diagram**
