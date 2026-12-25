@@ -246,3 +246,7 @@ The ability to analyse the information and determine what to do next.
 The ability to interact with the environment to achieve the objective.
 
 These three concepts form the foundation of an AI agent.
+
+# **6. Agents in practice along with User
+
+![How the AI Agent operates with user](images/Agents-in-operation.png)
