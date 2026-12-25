@@ -1,10 +1,6 @@
-```mermaid
-flowchart TD
-    A[Environment] --> B[Sensors]
-    B --> C[Agent Program / LLM]
-    C --> D[Actuators / Tools]
-    D --> A
-```
+
+
+![Anatomy of an AI Agent](images/Anatomy-of-an-agent.png)
 
 The diagram above is a great starting point because it explains the fundamental architecture of an AI agent, even before introducing concepts such as LLMs, reasoning, memory, and tools.
 
@@ -235,7 +231,7 @@ One important distinction: sensors and actuators are conceptual roles. In softwa
 
 # **5. Three important concepts to remember**
 
-As you progress through your book, you will encounter these concepts repeatedly.
+Remember, you will encounter these concepts repeatedly.
 
 **1. Perception**
 
