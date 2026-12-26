@@ -251,3 +251,19 @@ These three concepts form the foundation of an AI agent.
 # **6. Agents in practice along with User
 
 ![How the AI Agent operates with user](images/Agents-in-operation.png)
+
+# **7. What is a Harness ?
+
+AI Agent = AI Model + Harness
+Thus Harness is the software that wraps around AI Model
+
+AI Agent
+   |
+   |--- AI Model (GPT)
+   |
+   |--- Harness
+          |--- Instructions
+          |--- Tools (GitHub, Snyk)
+          |--- Memory
+          |--- Planning / execution loop
+          |--- Guardrails
