@@ -1,8 +1,8 @@
 # **1. What is reasoning in LLM**
 
-Reasoning in LLM is the ability to work thorugh a problem step by step before giving a final answer; rather than jumping straight ti the answer in a single pass.
+Reasoning in LLM is the ability to work through a problem step by step before giving a final answer; rather than jumping straight to the answer in a single pass.
 
-Normally, an LLM predicts the next token immediately. For ismple questions("What is the capital of Australia?"), that works great. For harder tasks - like debugging code, solving math, or comparing trade-offs - jumping straight to answer may lead to mistakes.
+Normally, an LLM predicts the next token immediately. For simple questions("What is the capital of Australia?"), that works great. For harder tasks - like debugging code, solving math, or comparing trade-offs - jumping straight to answer may lead to mistakes.
 
 ## **A. How It Works Under the Hood**
 
