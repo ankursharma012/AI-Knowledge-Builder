@@ -22,7 +22,7 @@ Unrollling the above loop with an example:
 3. The retrieved information is presented to the agent, which decides that it now has enough information to answer the user’s question.
 4. The agent prints out its answer to the user.
 
-![Agent acts as a bridge between user and environment](images/Agents-bridge2.png)
+![Agent acts as a bridge between user and environment](images/Agents-Bridge2.png)
 
 In LLM-backed agents, the LLM is tasked with processing the user query, choosing the right action, processing the feedback or observation resulting from the action, and communicating back to the user.
 
