@@ -65,7 +65,7 @@ Imagine you ask an AI coding agent to develop a Python application.
 
 ![](images/memory2.png)
 
-## **Important concepts to remember**
+### **Important concepts to remember**
 
 1. **Parametric memory:** Knowledge encoded in the LLM's model parameters. It can contribute to procedural and semantic memory.
 2. **Context window:** The information currently available to the LLM during inference. It is commonly used for working memory.
@@ -79,3 +79,46 @@ Remember the four categories using this simple distinction:
 - Episodic = Past
 - Working = Now
 
+# **2. Memory in detail
+
+## **A. Short-Term or Working Memory
+
+Short-term memory in agents is the information it has about recent interactions, typically the ongoing conversations with the user or the behavior of the LLM. Without short-term memory, the LLM or agent does not know what was said before and therefore does not retain any information.
+
+**Conversation Memory**
+The most fundamental way of adding memory to the messages is tracking the conversation history, which acts as a context for generating responses. The conversation is generally formatted as messages demonstrating the differences between system prompts, the user's query and the LLM's answer.
+
+![](images/conversation-history.png)
+
+As seen above, the query (“What is my favorite animal?”) does not trigger the LLM to recall the past on its own. Rather, it is provided with the entire conversation history, which contains the relevant information, namely that the user loves flamingos. 
+
+![](images/conversationhist2.png)
+Thus every query has conversation history which helps LLM understand the context fully.
+
+However, most LLMs have limited context window, which is the number of tokens(both th einput and output tokens) that the LLM can process. As the conversation history grows, the number of token grows and if the conversation history gets too large, it will not fit with in the context window - which might cut the answer short or even prevent the LLM from processing the prompt at all. 
+
+To avoid this, several techniques are used to provide the conversation history without filling up the context window.
+
+### **1. Trimming**
+Trim the messages as they grow. Whenever number of messages grow too large for LLM's context wondow to handle, simply remove the first few interactions until it fits that window.
+But this may also remove information which may or may not be relevant to the future queries.
+
+![](images/Trimming.png)
+
+
+### **2. Summarisation**
+
+Another technique is to employ another LLM to summarise the conversation history. After each conversation turn, he same or another LLM will summarize. it and add it to the full summary of the conversation.
+
+![](images/summarise1.png)
+
+As shown below created summary can be then given to LLM along with the query to get answer from LLM. Though this may save some context window space, this is much slower.
+
+![](images/summar2.png)
+
+Stacking summaries is not the only method of summarization. Instead of adding a summary of the most recent query/answer pair each time, you can instead summarize the conversation history of the last five conversations. Likewise, you can decide to maintain one summary and ask the LLM to update it after each conversation. Below figure illustrates such a method where conservation turns 1 through 5 are summarized but not turn 6.
+
+![](images/summar3.png)
+
+
+Maintaining the conversation history can be a difficult task and requires understanding what is important: the entire history, the recent history, or a summarized variant. Any summarised approach may result in loosing important information.
