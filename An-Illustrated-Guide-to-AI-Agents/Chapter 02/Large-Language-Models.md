@@ -15,7 +15,7 @@ LLM powers agents to go from observations to actions.
 
 ![Agent acts as a bridge between user and environment](images/Agents-bridge.png)
 
-Unrollling the above loop with an example
+Unrollling the above loop with an example:
 
 1. The user asks the agent a question.
 2. The agent uses a web search tool, effectively pulling in information from the environment.
