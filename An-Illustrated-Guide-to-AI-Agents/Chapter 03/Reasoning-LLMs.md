@@ -238,6 +238,8 @@ The important distinction is that the model's generation process has been traine
 
 **The bigger picture:** Both techniques aim to improve LLM reasoning by allocating additional computation during inference, rather than relying entirely on the knowledge and patterns learned during pre-training.
 
+![](images/reasoning10.png))
+
 ## **D.Zero shot vs few shot**
 **Zero-shot** and **few-shot** describe how many **examples** you include in your prompt to show the LLM what you want before asking your real question.
 
@@ -446,4 +448,247 @@ This can potentially make reasoning more efficient.
 - **Latent space reasoning:** Reasoning using internal numerical representations rather than relying entirely on explicitly generated text.
 
 **The fundamental difference to remember:** Traditional CoT makes intermediate reasoning explicit in text, whereas latent reasoning can perform intermediate computation in the model's hidden representations.
+
+
+# **2. Reasoning in LLMs**
+
+Reasoning in LLMs attempt to mimic human thoughts by generating thoughts through tokens before giving a final answer. These tokens explain LLM;s chain-of-thought and allow reasoning LLMs to break down a problem into smaller steps(often called reasoning steps or thought process)
+
+![](images/reasvsnonreas.png)
+
+Non-reasoning LLMs generate responses quickly based on patterns learned during training and without explicit thinking.
+Reasoning LLMs inside AI Agent is crucial because it help them generate more deliberate step-by-step analyses, explicitly work through problems and catch errors that non-reasoning LLMs might miss.
+
+![](images/reasoning2.png)
+
+AI agents need reasoning to devise a plan, decide on the actions they take, and reflect on the results. This is especially true for planning out actions and reflecting on them. For instance, in typical AI-assisted coding environments, such as Cursor and Cline, the agents might create special Markdown files to track their plan and revise when necessary.
+
+
+## **A.Paradign shift from Train-Time compute to Test-Time Compute**
+
+To improve performance of LLMs during pre-training, developers used to focus on three main factors:
+
++ Increasing the model size (number of parameters) - A larger model has more parameters (adjustable numerical values), giving it greater capacity to learn and represent complex information, patterns and relationships from training data. This helps the model better understand context and generate more relevant and accurate tokens.
++ Increasing the dataset size (number of tokens) - More training tokens → Bigger Dataset size → More learning examples that model is exposed to → Broader knowledge and pattern recognition → Better generalisation → More relevant and accurate responses.
++ Increasing compute (number of floating point operations per second [FLOPs]) - More compute allows the model to perform more mathematical operations during training. This enables it to process larger datasets, train larger models or perform additional training iterations. Through repeated prediction and error correction, the model improves its parameters and becomes better at recognising patterns and predicting the next token.
+
+![](images/reasoning5.png)
+
+Train-time compute means a focus on increasing pre-training and post-training resources, and little attention is spent on inference. This generally applies to non-reasoning LLMs
+
+![](images/reasoning6.png)
+
+In contrast, test-time compute focuses more on scaling inference; and allows reasoning LLMs to think longer i.e. they will use more tokens(thinking tokens) to derive their answers
+
+![](images/reasoning7.png)
+
+![](images/reasoning8.png)
+
+![](images/reasoning9.png)
+
+### **1.Categories of Test-Time Compute**
+
+Two categores:
+1. Search against verifiers - Sampling many answers and selecting best one.
+2. Modifying proposal distribution - Tuning the mdoel in a way that it outputs improved reasoning step.
+
+Due to its focus on sampling generations, search against verifiers is output-focused, whereas modifying the proposal distribution is input-focused since it focuses on either training or prompting the model.
+
+![](images/reasoning11.png)
+
+Search against verifiers uses two types of reward models or verifiers:
++ Outcome Reward Model(ORM)
++ Process Reward Model(PRM)
+
+![](images/reasoning12.png)
+
+each Process Reward Model scores a specific part of these reasoning steps and aggregates the scores. Although it starts out strong, reasoning step 2 makes a mistake and is scored low by the PRM. However, the very next reasoning step corrects its mistakes, which is scored highly by the PRM.
+
+![](images/reasoning13.png)
+
+## **B.Prompt Engineering**
+
+Non-reasoning LLMs are able to output reaosning traces using a technique called Chain-of-Thought(CoT). CoT prompting requires the model to explain its reasoning process by specifying that in the prompt and are referred to as one-shot prompting or few-shot prompting. One-shot prompting uses a single example to demonstrate a task or targeted behavior while few-shot prompting uses two or more examples, which tends to result in higher accuracy as it helps the model recognize patterns.
+
+![](images/reasoning14.png)
+
+You can also update the LLM code in the tiny-agent for this. First example is without asking LLM to reason
+
+![](images/reasoning15.png)
+![](images/reasoning16.png)
+![](images/reasoning17.png)
+
+## **C.Native Reasoning in LLMs**
+## **Native Reasoning – Summary for AI Notes**
+
+**Native Reasoning** means an LLM has been specifically trained to perform reasoning, rather than relying on prompting techniques (such as asking it to think step by step) to encourage reasoning.
+
+### **1. Role of Chat Templates**
+
+A chat template provides a structured format that helps the model distinguish between:
+
+- System instructions
+- User messages
+- Model responses
+
+It uses special tokens to identify different roles and control the conversation.
+
+### **2. Important special tokens (Gemma 4 example)**
+
+| Special token     | Purpose                                                              |
+| ----------------- | -------------------------------------------------------------------- |
+| `<bos>`           | Marks the beginning of a sequence.                                   |
+| `<\\|turn>system` | Marks the beginning of system instructions.                          |
+| `<\\|turn>user`   | Marks the beginning of a user message.                               |
+| `<\\|turn>model`  | Marks the beginning of the model's response.                         |
+| `<turn\\|>`       | Marks the end of a turn.                                             |
+| `<\\|think\\|>`   | Enables the model's reasoning mode when included in the system turn. |
+
+### **3. How Native Reasoning works**
+
+- The model is trained using reasoning examples through techniques such as supervised fine-tuning (SFT) and reinforcement learning (RL).
+- Special tokens and chat templates help the model identify when to reason and when to respond.
+- Including `<|think|>` in the system turn enables reasoning in the Gemma 4 example.
+- Removing it disables the reasoning mode.
+
+### **4. Practical example**
+
+**User question:**
+
+"I saw 6 flamingos. 2 flew away. 1 hid behind a tree. How many can I see?"
+
+**Model's internal reasoning:**
+
+- Started with 6 flamingos.
+- 2 flew away, leaving 4.
+- 1 is hiding behind a tree.
+- Therefore, only 3 are visible.
+
+**Final answer:** You can see 3 flamingos.
+
+### **5. Key takeaway**
+
+Traditional prompting techniques encourage an LLM to reason by explicitly asking it to think step by step (Chain-of-Thought).
+
+With Native Reasoning, the model has already been trained on reasoning examples using SFT and RL. Its chat template and special tokens help activate the appropriate reasoning behaviour.
+
+**Remember:**
+
+- Chat template = Defines the structure of the conversation.
+- Special tokens = Tell the model which role or behaviour is expected.
+- Native reasoning = Reasoning capability learned during model training, rather than relying entirely on prompting tricks.
+
+# **3. Emerging directions in Reasoning Research**
+
+LLM reasoning is evolving beyond text-based reasoning. Three important research directions are:
+
+1. Multi-modal reasoning
+2. Efficient reasoning
+3. Latent space reasoning
+
+## **1. Reasoning in Multi-Modal LLMs**
+
+**Meaning:** Enabling LLMs to reason using different types of input, such as text, images, audio and video, rather than just text.
+
+**Key techniques:**
+
+- **Multi-modal Chain-of-Thought (MCoT):** Uses a two-stage process:
+  1. Combines text and visual inputs to generate an explicit reasoning process.
+  2. Uses that reasoning together with the original inputs to generate the final answer.
+- **Llava-Chain-of-Thought:** Uses four stages of reasoning data: summary, caption, reasoning and answer. This data is used to fine-tune vision LLMs.
+- **Reason-RFT:** Uses two stages:
+  1. Supervised fine-tuning (SFT) to activate reasoning capabilities.
+  2. Reinforcement learning (RL) to improve reasoning and generalisation.
+
+Reason-RFT uses three types of rewards:
+
+- Mathematical: Rewards numerical accuracy.
+- Function-based: Rewards correct transformation steps.
+- Discrete-valued: Rewards exact categorical or integer answers.
+
+**Key takeaway:** Multi-modal LLMs need reasoning training adapted to images, audio and other modalities, not just text-based reasoning examples.
+
+## **2. Efficient Reasoning**
+
+**Meaning:** Improving LLM reasoning while reducing the amount of computation required during inference (test-time compute).
+
+Generating long reasoning traces or exploring multiple solutions can be computationally expensive.
+
+**Key techniques:**
+
+**A. Chain-of-Draft (CoD)**
+
+- Instead of generating lengthy Chain-of-Thought (CoT) explanations, the model generates short intermediate reasoning steps.
+- Each reasoning step is kept concise (the paper suggests five words as a guideline).
+- Aims to maintain similar performance while reducing token usage and computation.
+
+**B. Token-budget-aware LLMs**
+
+- Models are trained to adjust the length of their reasoning based on problem complexity.
+- Simple problems require shorter reasoning; complex problems can use longer reasoning.
+
+![](images/reasoning19.png)
+![](images/reasoning20.png)
+
+**C. Length rewards through reinforcement learning**
+
+- Models receive rewards for producing short, correct answers.
+- Lengthy or incorrect reasoning can receive penalties.
+- The goal is to balance accuracy with reasoning efficiency.
+
+**D. Hybrid reasoning**
+
+- Introduces thinking and non-thinking modes.
+- Example: Qwen3 uses `/think` and `/no_think`
+- Thinking mode enables additional reasoning, while non-thinking mode generates answers without extended reasoning.
+
+**Key takeaway:** Efficient reasoning aims to achieve accurate answers using fewer reasoning tokens and less computation.
+
+## **3. Reasoning in Latent Space**
+
+**Meaning:** Instead of generating visible text for every reasoning step, the model performs intermediate reasoning using internal numerical representations (hidden states).
+
+Traditional Chain-of-Thought makes reasoning explicit, whereas latent reasoning performs it internally.
+
+**Key techniques:**
+
+**A. Chain-of-Continuous-Thought**
+
+- Traditional CoT generates one text token at a time.
+- Chain-of-Continuous-Thought uses the last hidden state directly as the next input instead of generating and embedding a new text token.
+- Special tokens distinguish the beginning and end of internal reasoning:
+  - `<bot>` = Beginning of thought.
+  - `<eot>` = End of thought.
+- The model can then generate its final answer.
+
+**B. Continuous Chain-of-Thought via Self-Distillation (CODI)**
+
+Uses two models:
+
+- **Teacher model:** Learns explicit reasoning using Chain-of-Thought training data.
+- **Student model:** Learns implicit reasoning using hidden representations rather than visible reasoning tokens.
+
+The teacher's answers and the student's answers are compared during training, using an additional loss to transfer the teacher's reasoning capabilities to the student.
+
+**Key takeaway:** Latent reasoning allows models to perform intermediate reasoning internally without generating lengthy visible reasoning traces.
+
+## **4. Quick comparison**
+
+| Research direction     | Main objective                      | Approach                                              |
+| ---------------------- | ----------------------------------- | ----------------------------------------------------- |
+| Multi-modal reasoning  | Reason across different input types | Combine text, images, audio and video with reasoning. |
+| Efficient reasoning    | Reduce inference cost               | Generate shorter, more adaptive reasoning traces.     |
+| Latent space reasoning | Reason without explicit text tokens | Use internal hidden representations.                  |
+
+## **5. Important concepts to remember**
+
+- **MCoT:** Combines visual and textual information to generate reasoning.
+- **CoD:** Uses short reasoning steps instead of lengthy explanations.
+- **Token-budget-aware LLM:** Adjusts reasoning length based on problem complexity.
+- **Hybrid reasoning:** Allows thinking to be switched on or off.
+- **Latent space reasoning:** Performs reasoning using internal numerical representations.
+- **Chain-of-Continuous-Thought:** Uses hidden states directly instead of generating intermediate text tokens.
+- **CODI:** Transfers explicit reasoning from a teacher model to a student model through self-distillation.
+
+**Overall takeaway:** The future of LLM reasoning is focused on three things: reasoning across different modalities, reasoning more efficiently, and reasoning internally without necessarily generating visible text for every thought.
 
